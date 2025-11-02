@@ -1,0 +1,30 @@
+# Local Development Environment Configuration
+
+# Application Configuration
+app:
+  host: localhost
+  file-service-impl: local  # 使用本地文件存储实现
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://8.136.8.24:12390/story?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=utf8
+    username: root
+    password: root
+    hikari:
+      connection-timeout: 30000
+      idle-timeout: 600000        # 10分钟
+      max-lifetime: 1800000       # 30分钟（应小于 MySQL 的 wait_timeout）
+      keepalive-time: 30000       # Hikari 4.0+ 支持，定期 ping 连接
+      connection-test-query: SELECT 1
+
+logging:
+  level:
+    root: INFO
+    com.storycraft: DEBUG
+
+# File Storage Configuration - Local
+file:
+  storage:
+    local:
+      path: /tmp/storycraft/files

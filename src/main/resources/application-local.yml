@@ -1,0 +1,31 @@
+# AWS Production Environment Configuration
+
+# Server Configuration
+server:
+  port: 8321  # AWS 生产环境使用 80 端口
+
+# Application Configuration
+app:
+  host: ${APP_HOST}  # 请修改为实际域名或IP
+  file-service-impl: s3  # 使用 AWS S3 文件存储实现
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=utf8
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      connection-timeout: 30000
+      idle-timeout: 600000        # 10分钟
+      max-lifetime: 1800000       # 30分钟（应小于 MySQL 的 wait_timeout）
+      keepalive-time: 30000       # Hikari 4.0+ 支持，定期 ping 连接
+      connection-test-query: SELECT 1
+
+logging:
+  level:
+    root: INFO
+    com.storycraft: INFO
+
+# File Storage Configuration - AWS S3 (already in main application.yml)
+# AWS S3 配置已在主配置文件中定义，此处无需重复

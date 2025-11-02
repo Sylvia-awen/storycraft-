@@ -1,0 +1,138 @@
+server:
+  port: 8321
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: always
+    include-exception: true
+
+spring:
+  application:
+    name: storycraft
+  profiles:
+    active: local  # 默认激活 local 环境
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 30MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  type-aliases-package: com.storycraft.domain
+  mapper-locations: classpath*:mapper/**/*.xml
+  datasource:
+    hikari:
+      # 连接池最大连接数（并发高就调大，默认10）
+      maximum-pool-size: 50
+
+      # 最小空闲连接数（启动时保持的可用连接）
+      minimum-idle: 5
+
+      # 空闲连接存活时间（毫秒），超过会被回收
+      idle-timeout: 300000  # 5分钟
+
+      # 获取连接的最大等待时间（毫秒），超时抛异常
+      connection-timeout: 30000  # 30秒
+
+      # 连接最大存活时间（毫秒），超过会强制重建
+      max-lifetime: 1800000  # 30分钟
+
+
+# LLM Configuration
+llm:
+  default-provider: deepseek
+
+# DeepSeek LLM Configuration
+deepseek:
+  api-key: ${DEEPSEEK_API_KEY}
+  base-url: https://api.deepseek.com
+  model: deepseek-chat
+  timeout: 600
+
+# Gemini LLM Configuration (via OneRouter proxy with OpenAI-compatible API)
+gemini:
+  api-key: ${GEMINI_API_KEY}
+  base-url: https://app.onerouter.pro/v1
+  model: gemini-2.5-pro
+  timeout: 600
+
+# AWS S3 Configuration
+aws:
+  s3:
+    access-key: ${AWS_ACCESS_KEY}
+    secret-key: ${AWS_SECRET_KEY}
+    region: ap-northeast-1
+    bucket-name: story-file
+    # endpoint: http://localhost:9000  # 可选，用于 MinIO 等 S3 兼容服务
+
+# 火山引擎
+volcengine:
+  ark:
+    api-key: ${VOLCENGINE_API_KEY}  # 请替换为您的火山引擎 API Key
+    video-model: doubao-seedance-1-0-pro-250528
+    default-resolution: 1080p
+    default-duration: 5
+    polling-interval-seconds: 3
+    image-model: doubao-seedream-3-0-t2i-250415
+    default-image-size: 576x1024  # 9:16比例
+    default-guidance-scale: 2.5
+
+# MiniMax Configuration
+minimax:
+  api-key: ${MINIMAX_API_KEY}
+  tts:
+    model: speech-2.5-hd-preview
+    default-voice-id: male-qn-qingse
+    sample-rate: 32000
+    bitrate: 128000
+    format: mp3
+
+# Vidu AI Configuration
+vidu:
+  api-key: ${VIDU_API_KEY}  # 请替换为您的 Vidu AI API Key
+  api-url: https://api.vidu.com/ent/v2/text2audio
+  default-model: audio1.0
+  default-duration: 10
+  polling-interval-seconds: 3
+  max-polling-attempts: 100
+
+# BGM Configuration
+bgm:
+  model-id: audio1.0
+
+# Prompt Manager Configuration
+prompt-manager:
+  base-url: ${PROMPT_MANAGER_BASE_URL}
+  prompt-id: ${PROMPT_MANAGER_PROMPT_ID}
+
+# 防盗链配置
+anti-hotlink:
+  secret-key: ${ANTI_HOTLINK_SECRET_KEY}  # 私钥，用于生成签名
+  expire-seconds: 86400  # token过期时间，默认1天（86400秒）
+
+# 字幕配置
+subtitle:
+  font-size: 40  # 字幕字体大小（已放大）
+  max-chars-per-line: 10  # 单行最大字符数，超过会自动换行
+  margin-v: 150  # 字幕距离视频底部的距离(像素)。正数表示距离底部的像素数（向上移动）
+            # 1080p视频高度的10%≈108像素，当前设置118像素（约11%）
+            # 推荐范围：0-150（0=贴底部，150=距离底部150像素）
+  # ASS 字幕格式配置（推荐使用，包含字体信息）
+  format: "ass"  # 字幕格式: "ass" (推荐) 或 "srt"
+  # 字体名称：使用 Noto Sans CJK 替代 "Heiti SC" (后者仅在 macOS 上可用)
+  # Noto Sans CJK 是跨平台通用字体，在 Linux/macOS/Windows 上都预装
+  # 阿里云 Linux 环境通常预装: Noto Sans CJK SC/TC、WenQuanYi
+  font-name: "Noto Sans CJK SC"  # 字体名称（fontconfig中注册的实际字体名）
+  primary-color: "&HFFFFFF&"  # 字幕颜色（ASS 的 BGR 十六进制颜色，&HFFFFFF& 为白色）
+  outline-color: "&H000000&"  # 字幕描边颜色（黑色）
+  outline: 2  # 字幕描边宽度
+  shadow: 0  # 字幕阴影（0 = 无阴影）

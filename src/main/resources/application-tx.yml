@@ -1,0 +1,38 @@
+# Tencent Cloud Production Environment Configuration
+
+# Server Configuration
+server:
+  port: 8321
+
+# Application Configuration
+app:
+  host: ${APP_HOST}  # 请修改为实际域名或IP
+  file-service-impl: cos  # 使用腾讯云 COS 文件存储实现
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=utf8
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      connection-timeout: 30000
+      idle-timeout: 600000        # 10分钟
+      max-lifetime: 1800000       # 30分钟（应小于 MySQL 的 wait_timeout）
+      keepalive-time: 30000       # Hikari 4.0+ 支持，定期 ping 连接
+      connection-test-query: SELECT 1
+
+logging:
+  level:
+    root: INFO
+    com.storycraft: DEBUG  # 改为 DEBUG 以查看详细日志
+    com.storycraft.remote.file.service.impl.COSFileServiceImpl: DEBUG  # COS 实现详细日志
+
+# Tencent Cloud COS Configuration
+tencent:
+  cos:
+    secret-id: ${TENCENT_SECRET_ID} # 请设置您的腾讯云 SecretId
+    secret-key: ${TENCENT_SECRET_KEY} # 请设置您的腾讯云 SecretKey
+    region: ap-tokyo  # COS 地域，例如 ap-beijing, ap-shanghai, ap-guangzhou 等
+    bucket-name: story-file-1304253469  # COS 桶名称，例如 storycraft-1234567890
+    app-id: 1304253469 # COS AppId，通常在桶名称中包含，例如 storycraft-1234567890 中的 1234567890
